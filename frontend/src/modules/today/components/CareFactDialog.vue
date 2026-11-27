@@ -49,11 +49,11 @@ const fieldId = useId();
 import { ref, watch } from "vue";
 import { AppForm, AppTextarea, AppInput } from "@/components/forms";
 import { AppButton, AppDialog } from "@/components/ui";
-import { useCareStore } from "../state/care.js";
+import { useTodayStore } from "../store.js";
 
 const props = defineProps({ kind: String, title: String, recipientId: Number });
 const emit = defineEmits(["close", "saved"]);
-const store = useCareStore();
+const store = useTodayStore();
 const occurredAt = ref("");
 const description = ref("");
 let requestId;

@@ -4,7 +4,7 @@ A [entrega da E07](ENTREGA-E07.md) documenta o painel Hoje e a passagem de cuida
 
 O módulo Groups reúne seleção e criação de grupos, contexto ativo, membros, papéis e convites. No Vue, o Auth integra o contexto implementado em `frontend/src/modules/groups`, preservando a interface da store e a invalidação de dados na troca de grupo. No Laravel, `backend/app/Modules/Groups` atende as rotas existentes, inclusive `GET /api/auth/context`.
 
-O módulo Care reúne assistidos, fichas, avatares, acessos, ocorrências, indisponibilidades, decisões, Hoje e documentos. No Vue, `frontend/src/modules/care/index.js` expõe rotas, stores e funções usadas por outros módulos. `ui.js` expõe os componentes compartilhados. No Laravel, `backend/app/Modules/Care` reúne controllers, requests e serviços. `backend/routes/api.php` mantém a composição das rotas autenticadas do grupo ativo. Os modelos Eloquent e o job enfileirado de geração de ocorrências permanecem em seus namespaces de aplicação.
+O módulo Care reúne assistidos, fichas, avatares, acessos, ocorrências, indisponibilidades e decisões. No Vue, `frontend/src/modules/care/index.js` expõe rotas, stores e funções usadas por outros módulos. `ui.js` expõe os componentes compartilhados. No Laravel, `backend/app/Modules/Care` reúne controllers, requests e serviços. `backend/routes/api.php` mantém a composição das rotas autenticadas do grupo ativo. Os modelos Eloquent e o job enfileirado de geração de ocorrências permanecem em seus namespaces de aplicação.
 
 Agenda tem interface e store próprias em `frontend/src/modules/agenda`. A consulta, recorrência e execução de ocorrências usam o backend de Care, também consumido por Saúde, Hoje e Lembretes. Despesas tem interface e store em `frontend/src/modules/expenses` e serviços de consulta financeira, pagamentos e comprovantes em `backend/app/Modules/Expenses`. Propostas e aceites de despesas seguem o fluxo de Care. A troca de grupo ou sessão limpa as três stores, descartando respostas atrasadas.
 
@@ -81,9 +81,9 @@ E05 (14/11/2026): medicamentos têm programação opcional com horários explíc
 
 E06: o módulo Notifications reúne histórico paginado, contador e lembretes internos/e-mail ativados por usuário e grupo. A fila revalida permissões e o estado do evento antes do envio. Veja ENTREGA-E06.md.
 
-E07: o painel Hoje reúne próximos cuidados, execuções recentes, registros rápidos e decisões pendentes do grupo ativo. A passagem é filtrada por área no Laravel. A ciência de leitura é individual e específica para a versão exibida.
+E07: o módulo Hoje (`frontend/src/modules/today` e `backend/app/Modules/Today`) reúne próximos cuidados, execuções recentes, registros rápidos e decisões pendentes do grupo ativo. A passagem é filtrada por área no Laravel. A ciência de leitura é individual e específica para a versão exibida.
 
-E08: Despesas tem filtros por período, categoria, participante e situação, com paginação e totais em centavos sobre o resultado inteiro. Documentos têm categoria, validade opcional, filtro por data de envio e vínculo permanente a um registro. Documentos vinculados exigem acesso às duas áreas. Contratos e validação em [ENTREGA-E08.md](ENTREGA-E08.md).
+E08: Despesas tem filtros por período, categoria, participante e situação, com paginação e totais em centavos sobre o resultado inteiro. O módulo Documentos (`frontend/src/modules/documents` e `backend/app/Modules/Documents`) mantém a aba de Cuidados e os arquivos privados. Os documentos têm categoria, validade opcional, filtro por data de envio e vínculo permanente a um registro. Documentos vinculados exigem acesso às duas áreas. Contratos e validação em [ENTREGA-E08.md](ENTREGA-E08.md).
 
 E09: Histórico reúne propostas, decisões, retiradas, execuções e correções do grupo ativo com filtro por área e período. Novas exportações são geradas em PDF pela fila. Cada download revalida o acesso às áreas solicitadas. Arquivos privados expiram em 24 horas e a auditoria da solicitação fica por 90 dias. As políticas documentadas de retenção, backup e encerramento de conta aguardam revisão especializada. [Entrega E09](ENTREGA-E09.md)
 

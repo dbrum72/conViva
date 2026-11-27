@@ -67,7 +67,7 @@ import {
   AppInput,
 } from "@/components/forms";
 import { AppButton } from "@/components/ui";
-import { areas } from "../utils/care.js";
+import { areas } from "@/modules/care";
 
 const props = defineProps({
   members: Array,

@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Modules\Care\Http\Controllers;
+namespace App\Modules\Documents\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\CareRecipient;
-use App\Modules\Care\Services\CareDocuments;
+use App\Modules\Documents\Services\CareDocuments;
 use Illuminate\Http\Request;
 
 class CareDocumentController extends Controller

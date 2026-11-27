@@ -1,6 +1,6 @@
 import { afterEach, expect, it } from "vitest";
 import { mount } from "@vue/test-utils";
-import CareAccessForm from "@/modules/care/components/CareAccessForm.vue";
+import CareAccessForm from "@/modules/permissions/components/CareAccessForm.vue";
 import { AppCheckbox } from "@/components/forms";
 
 let wrapper;

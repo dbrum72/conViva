@@ -1,18 +1,18 @@
 <?php
 
+use App\Http\Controllers\RecipientEntriesController;
 use App\Modules\Auth\Http\Controllers\AuthController;
 use App\Modules\Auth\Http\Controllers\PasswordRecoveryController;
 use App\Modules\Auth\Http\Middleware\VerifyPasswordToken;
 use App\Modules\Care\Http\Controllers\CareAgendaController;
-use App\Modules\Care\Http\Controllers\CareDocumentController;
 use App\Modules\Care\Http\Controllers\CareEntryController;
 use App\Modules\Care\Http\Controllers\CareOccurrenceController;
 use App\Modules\Care\Http\Controllers\CareRecipientController;
-use App\Modules\Care\Http\Controllers\CareTodayController;
 use App\Modules\Care\Http\Controllers\CareUnavailabilityController;
 use App\Modules\Care\Http\Controllers\DecisionCenterController;
 use App\Modules\Care\Http\Controllers\ProfileRevisionController;
 use App\Modules\Care\Http\Controllers\RecipientAvatarController;
+use App\Modules\Documents\Http\Controllers\CareDocumentController;
 use App\Modules\Expenses\Http\Controllers\ExpensesController;
 use App\Modules\Groups\Http\Controllers\CareGroupController;
 use App\Modules\Groups\Http\Controllers\GroupContextController;
@@ -21,6 +21,8 @@ use App\Modules\Groups\Http\Controllers\OrganizationMemberController;
 use App\Modules\Groups\Http\Controllers\OrganizationRoleController;
 use App\Modules\History\HistoryController;
 use App\Modules\Notifications\Http\NotificationsController;
+use App\Modules\Permissions\Http\Controllers\RecipientAccessController;
+use App\Modules\Today\Http\Controllers\CareTodayController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:auth-login');
@@ -59,13 +61,13 @@ Route::middleware(['auth:api', VerifyPasswordToken::class, 'tenant'])->group(fun
     Route::post('recipients/{recipient}/profile-proposals/{proposal}/decision', [ProfileRevisionController::class, 'decide']);
     Route::post('recipients/{recipient}/profile-proposals/{proposal}/withdraw', [ProfileRevisionController::class, 'withdraw']);
     Route::apiResource('recipients', CareRecipientController::class);
-    Route::get('recipients/{recipient}/accesses', [CareRecipientController::class, 'accesses']);
-    Route::put('recipients/{recipient}/accesses', [CareRecipientController::class, 'grant']);
-    Route::delete('recipients/{recipient}/accesses/{user}', [CareRecipientController::class, 'revoke']);
+    Route::get('recipients/{recipient}/accesses', [RecipientAccessController::class, 'index']);
+    Route::put('recipients/{recipient}/accesses', [RecipientAccessController::class, 'grant']);
+    Route::delete('recipients/{recipient}/accesses/{user}', [RecipientAccessController::class, 'revoke']);
     Route::post('recipients/{recipient}/entries/{entry}/execution', [CareEntryController::class, 'execute']);
     Route::post('recipients/{recipient}/entries/{entry}/proposals/{proposal}/decision', [CareEntryController::class, 'decide']);
     Route::post('recipients/{recipient}/entries/{entry}/proposals/{proposal}/withdraw', [CareEntryController::class, 'withdraw']);
-    Route::get('recipients/{recipient}/entries', [CareEntryController::class, 'index']);
+    Route::get('recipients/{recipient}/entries', RecipientEntriesController::class);
     Route::post('recipients/{recipient}/entries', [CareEntryController::class, 'store']);
     Route::put('recipients/{recipient}/entries/{entry}', [CareEntryController::class, 'update']);
     Route::patch('recipients/{recipient}/entries/{entry}/complete', [CareEntryController::class, 'complete']);

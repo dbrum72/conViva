@@ -27,6 +27,12 @@
     <AppButton v-if="canEdit" variant="modal" :disabled="busy" @click="edit()">
       Adicionar documento
     </AppButton>
+    <p v-if="store.error && !open && !removal" class="care-error" role="alert">
+      {{ store.error }}
+    </p>
+    <p v-if="busy && !open && !removal" class="care-muted" role="status">
+      Carregando…
+    </p>
     <div v-for="doc in store.documents" :key="doc.id" class="care-list-row">
       <div>
         <strong>{{ doc.filename }}</strong>
@@ -53,7 +59,7 @@
           <AppButton
             variant="danger"
             :disabled="busy"
-            @click="$emit('remove', doc)"
+            @click="confirmRemoval(doc)"
             >Excluir</AppButton
           >
         </template>
@@ -120,6 +126,15 @@
       </AppFieldset>
     </AppForm>
   </AppDialog>
+  <AppConfirmDialog
+    :open="!!removal"
+    title="Excluir documento"
+    :message="removal ? 'Excluir ' + removal.filename + '?' : ''"
+    :loading="busy"
+    :error="store.error"
+    @cancel="removal = null"
+    @confirm="remove"
+  />
 </template>
 
 <script setup>
@@ -132,29 +147,30 @@ import {
   AppInput,
   AppSelect,
 } from "@/components/forms";
-import { AppButton, AppCard, AppDialog } from "@/components/ui";
+import { AppButton, AppCard, AppConfirmDialog, AppDialog } from "@/components/ui";
 import { useAuthStore } from "@/modules/auth";
-import { useCareStore } from "../state/care.js";
-import { dateTime, entryKinds } from "../utils/care.js";
+import { useDocumentsStore } from "../store.js";
+import { dateTime, entryKinds } from "@/modules/care";
 
 const props = defineProps({
   recipientId: { type: [String, Number], required: true },
   canEdit: Boolean,
+  entries: { type: Array, required: true },
 });
-defineEmits(["remove"]);
 const auth = useAuthStore();
-const store = useCareStore();
+const store = useDocumentsStore();
 const fieldId = useId();
 const busy = computed(() => !!store.pending);
 const filters = ref({});
 const appliedFilters = ref({});
 const open = ref(false);
+const removal = ref(null);
 const selected = ref(null);
 const files = ref([]);
 const draft = ref({});
 const entryOptions = computed(() => [
   { value: "", label: "Sem vínculo" },
-  ...store.entries.map(({ id, title, kind }) => ({
+  ...props.entries.map(({ id, title, kind }) => ({
     value: id,
     label: `${entryKinds[kind] || kind} · ${title}`,
   })),
@@ -186,7 +202,6 @@ function edit(doc = null) {
 }
 async function save() {
   if (busy.value || (!selected.value && !files.value.length)) return;
-  const tenant = auth.currentTenant;
   const recipientId = props.recipientId;
   const metadata = {
     category: draft.value.category || null,
@@ -196,26 +211,44 @@ async function save() {
     }),
   };
   try {
-    await store.saveDocument(
+    const saved = await store.saveDocument(
       recipientId,
       selected.value?.id,
       metadata,
       files.value[0],
     );
-    if (auth.currentTenant !== tenant || props.recipientId !== recipientId)
+    if (!saved || props.recipientId !== recipientId)
       return;
     open.value = false;
     await reload();
   } catch {}
 }
 
+function confirmRemoval(doc) {
+  store.error = "";
+  removal.value = doc;
+}
+
+async function remove() {
+  if (busy.value || !removal.value) return;
+  try {
+    if (await store.removeDocument(props.recipientId, removal.value.id)) {
+      removal.value = null;
+    }
+  } catch {}
+}
+
 watch(
   () => [auth.currentTenant, auth.user?.id, props.recipientId],
   () => {
+    store.clear();
     open.value = false;
+    removal.value = null;
     files.value = [];
     filters.value = {};
     appliedFilters.value = {};
+    reload();
   },
+  { immediate: true },
 );
 </script>

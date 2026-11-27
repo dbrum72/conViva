@@ -25,3 +25,9 @@ Os 13 testes MySQL específicos de despesas, documentos e comprovantes passaram 
 Os 88 testes do frontend, o build de produção e a verificação do Pint passaram. A interface de documentos reutiliza os controles compartilhados e o padrão de diálogo de `CareEntryDialog`. A paginação de despesas segue a navegação da Central de Decisões. A validação das telas foi automatizada.
 
 A próxima etapa é **E09 — Histórico, exportação e privacidade**.
+
+## Modularização antes da E10
+
+Em 18/11/2026, a aba, a confirmação de exclusão, a store Pinia e o cliente HTTP passaram para `frontend/src/modules/documents`. A página de Cuidados fornece o assistido, a capacidade de edição e os registros disponíveis para vínculo. O módulo carrega a listagem e apresenta seus próprios estados de carregamento e erro. A troca de grupo ou sessão limpa a listagem e descarta respostas atrasadas.
+
+O controller e o serviço passaram para `backend/app/Modules/Documents`, mantendo as rotas de documentos e o armazenamento privado. A autorização e o bloqueio transacional usam os serviços de Care. O modelo existente e o vínculo com os registros foram preservados, sem migrations. [Validação da modularização](CRONOGRAMA.md#18112026--modularização-de-documentos-e-hoje-antes-da-e10)

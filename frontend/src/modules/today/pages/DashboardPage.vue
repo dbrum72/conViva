@@ -1,5 +1,11 @@
 <template>
-  <CareShell title="Hoje" :subtitle="today?.recipient?.name" @retry="load">
+  <CareShell
+    class="today-page"
+    title="Hoje"
+    :subtitle="today?.recipient?.name"
+    :request-status="store"
+    @retry="load"
+  >
     <template #actions>
       <RouterLink class="btn btn--outline" :to="{ name: 'organizations.select' }">
         Meus assistidos
@@ -23,12 +29,13 @@
           </AppButton>
         </div>
       </AppCard>
-      <div class="care-grid">
+      <div class="care-grid today-overview">
         <AppCard title="Próximos cuidados">
           <p v-if="!today.upcoming.length" class="care-muted">
             Nenhum cuidado programado nos próximos sete dias.
           </p>
           <div v-for="item in today.upcoming" :key="item.id" class="care-list-row">
+            <AppIcon name="calendar" class="today-row-icon" />
             <div>
               <strong>{{ item.title }}</strong>
               <p class="care-muted">{{ format(item.due_at) }}</p>
@@ -56,27 +63,38 @@
           <p v-if="!today.decision_count" class="care-muted">Nenhuma decisão pendente para você.</p>
           <ul v-else class="today-list">
             <li v-for="proposal in today.decisions" :key="`${proposal.type}-${proposal.id}`">
+              <AppIcon name="file" class="today-row-icon" />
               <RouterLink :to="{ name: 'decisions', query: { type: proposal.type, proposal: proposal.id } }">
                 {{ proposal.title }}
               </RouterLink>
             </li>
           </ul>
-          <RouterLink :to="{ name: 'decisions' }">
+          <RouterLink class="btn btn--action today-decisions-link" :to="{ name: 'decisions' }">
             Abrir Central de Decisões<span v-if="today.decision_count"> ({{ today.decision_count }})</span>
           </RouterLink>
         </AppCard>
       </div>
       <AppCard v-if="handover" title="Passagem de cuidados">
-        <div class="care-grid">
+        <div class="today-summary">
+          <AppIcon name="info" :size="24" />
+          <div>
+            <strong>Resumo de passagem</strong>
+            <p>O resumo reúne os registros dos últimos 7 dias.</p>
+          </div>
+        </div>
+        <div class="today-handover">
           <section>
             <h3>Últimas execuções e fatos</h3>
             <p v-if="!recent.length" class="care-muted">Nenhum registro nos últimos sete dias.</p>
-            <ul v-else class="today-list">
+            <ul v-else class="today-list today-recent">
               <li v-for="item in recent" :key="item.key">
-                <strong>{{ item.title }}</strong>
-                <p class="care-muted">{{ item.author || 'Autor indisponível' }} · {{ format(item.occurred_at) }}</p>
-                <p v-if="item.outcome">{{ item.outcome === 'not_administered' ? 'Não administrado' : 'Administrado' }}</p>
-                <p v-if="item.description" class="today-description">{{ item.description }}</p>
+                <AppIcon name="check" class="today-row-icon" />
+                <div>
+                  <strong>{{ item.title }}</strong>
+                  <p class="care-muted">{{ item.author || 'Autor indisponível' }} · {{ format(item.occurred_at) }}</p>
+                  <p v-if="item.outcome">{{ item.outcome === 'not_administered' ? 'Não administrado' : 'Administrado' }}</p>
+                  <p v-if="item.description" class="today-description">{{ item.description }}</p>
+                </div>
               </li>
             </ul>
           </section>
@@ -85,7 +103,8 @@
             <p v-if="!handover.overdue.length && !handover.tasks.length" class="care-muted">
               Nenhuma pendência neste resumo.
             </p>
-            <div v-for="item in handover.overdue" :key="`occurrence-${item.id}`" class="care-list-row">
+            <div v-for="item in handover.overdue" :key="`occurrence-${item.id}`" class="care-list-row today-pending">
+              <AppIcon name="warning" class="today-row-icon" />
               <div>
                 <strong>{{ item.title }}</strong>
                 <p class="care-muted">{{ format(item.due_at) }} · Sem execução registrada</p>
@@ -102,7 +121,8 @@
                 Registrar execução
               </AppButton>
             </div>
-            <div v-for="item in handover.tasks" :key="`task-${item.id}`" class="care-list-row">
+            <div v-for="item in handover.tasks" :key="`task-${item.id}`" class="care-list-row today-pending">
+              <AppIcon name="warning" class="today-row-icon" />
               <div>
                 <strong>{{ item.title }}</strong>
                 <p class="care-muted">{{ item.execution_block || 'Tarefa sem data' }}</p>
@@ -146,15 +166,14 @@
 
 <script setup>
 import { computed, ref, watch } from "vue";
-import CareExecutionDialog from "../components/CareExecutionDialog.vue";
+import { CareExecutionDialog, CareShell } from "@/modules/care/ui.js";
 import CareFactDialog from "../components/CareFactDialog.vue";
-import CareShell from "../components/CareShell.vue";
-import { AppButton, AppCard } from "@/components/ui";
+import { AppButton, AppCard, AppIcon } from "@/components/ui";
 import { useAuthStore } from "@/modules/auth";
-import { useCareStore } from "../state/care.js";
+import { useTodayStore } from "../store.js";
 
 const auth = useAuthStore();
-const store = useCareStore();
+const store = useTodayStore();
 const today = computed(() => store.today);
 const handover = computed(() => today.value?.handover);
 const execution = ref(null);
@@ -190,7 +209,6 @@ function openFact(kind) {
 }
 
 function openExecution(item, occurrence) {
-  store.error = "";
   execution.value = { item, occurrence };
 }
 
@@ -216,19 +234,129 @@ async function acknowledge() {
   }
 }
 
-watch(() => auth.currentTenant, () => {
-  execution.value = null;
-  factKind.value = null;
-  notice.value = "";
-  load();
-}, { immediate: true });
+watch(
+  () => [auth.currentTenant, auth.user?.id],
+  () => {
+    execution.value = null;
+    factKind.value = null;
+    notice.value = "";
+    if (auth.currentTenant) load();
+  },
+  { immediate: true },
+);
 </script>
 
 <style scoped>
+.today-page :deep(.care-heading h1) {
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: var(--line-height-tight);
+}
+
+.today-page :deep(.card) {
+  box-shadow: none;
+}
+
+.today-page :deep(.card__header) {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.today-page :deep(.card__title) {
+  font-size: var(--font-size-xl);
+}
+
+.today-overview {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.today-overview :deep(.card__body) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.today-overview > .card {
+  display: flex;
+  flex-direction: column;
+}
+
+.today-decisions-link {
+  margin-top: auto;
+  text-align: center;
+  line-height: var(--line-height-tight);
+}
+
+.today-decisions-link:hover {
+  color: var(--color-on-brand);
+}
+
+.today-summary,
+.today-handover {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.today-summary {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  padding: var(--space-4);
+  margin-bottom: var(--space-5);
+  border-radius: var(--radius-md);
+  color: var(--color-info);
+  background: var(--color-info-soft);
+}
+
+.today-summary p {
+  color: inherit;
+}
+
+.today-handover h3 {
+  margin-bottom: var(--space-2);
+}
+
 .today-list {
   display: grid;
-  gap: 0.75rem;
-  padding-inline-start: 1.2rem;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.today-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  overflow-wrap: anywhere;
+}
+
+.today-overview .today-list li {
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.today-row-icon {
+  flex: none;
+  color: var(--color-success);
+}
+
+.today-recent li,
+.today-pending {
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+}
+
+.today-recent li {
+  background: var(--color-success-soft);
+}
+
+.today-pending {
+  margin-top: var(--space-2);
+  background: var(--color-surface-warning-soft);
+  border-bottom: 0;
+}
+
+.today-pending .today-row-icon {
+  color: var(--color-on-warning);
 }
 
 .today-description {
@@ -237,6 +365,20 @@ watch(() => auth.currentTenant, () => {
 }
 
 .care-list-row {
+  align-items: flex-start;
+  flex-direction: row;
   flex-wrap: wrap;
+}
+
+.care-list-row > div {
+  flex: 1 1 10rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 48rem) {
+  .today-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 </style>

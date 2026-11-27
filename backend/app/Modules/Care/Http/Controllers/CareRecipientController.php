@@ -76,49 +76,4 @@ class CareRecipientController extends Controller
             return response()->noContent();
         });
     }
-
-    public function accesses(Request $r, CareRecipient $recipient)
-    {
-        abort_unless($this->access->responsible($r->user(), $recipient), 403);
-
-        return $recipient->accesses()->with('user:id,name,email')->get();
-    }
-
-    public function grant(Request $r, CareRecipient $recipient)
-    {
-        return DB::transaction(function () use ($r, $recipient) {
-            $recipient = app(ProposalGuard::class)->lock($recipient);
-            $r->user()->unsetRelation('roles')->unsetRelation('permissions');
-            abort_unless($this->access->responsible($r->user(), $recipient), 403);
-            $data = $r->validate(['user_id' => 'required|integer', 'areas' => 'required|array|min:1', 'areas.*' => 'required|in:routine,health,documents,expenses', 'can_edit' => 'required|boolean', 'expires_at' => 'nullable|date|after:now']);
-            abort_unless($recipient->organization->users()->whereKey($data['user_id'])->wherePivot('status', 'active')->exists(), 422, 'Membro não pertence ao grupo.');
-            $target = $recipient->organization->users()->whereKey($data['user_id'])->firstOrFail();
-            abort_if($this->access->responsible($target, $recipient) || ($target->hasRole('responsavel') && (int) $target->id !== (int) $r->user()->id), 409, 'Os acessos de outro responsável não podem ser reduzidos ou substituídos unilateralmente.');
-            if ($target->hasRole('responsavel')) {
-                $data['areas'] = AccessControl::AREAS;
-                $data['can_edit'] = true;
-                $data['expires_at'] = null;
-            }
-            if ($target->hasRole('observador')) {
-                $data['can_edit'] = false;
-            }
-            $data['areas'] = array_values(array_unique($data['areas']));
-
-            return $recipient->accesses()->updateOrCreate(['user_id' => $data['user_id']], $data);
-        });
-    }
-
-    public function revoke(Request $r, CareRecipient $recipient, int $user)
-    {
-        return DB::transaction(function () use ($r, $recipient, $user) {
-            $recipient = app(ProposalGuard::class)->lock($recipient);
-            $r->user()->unsetRelation('roles')->unsetRelation('permissions');
-            abort_unless($this->access->responsible($r->user(), $recipient), 403);
-            $target = $recipient->organization->users()->whereKey($user)->firstOrFail();
-            abort_if($this->access->responsible($target, $recipient) || ($target->hasRole('responsavel') && (int) $target->id !== (int) $r->user()->id), 409, 'Um responsável não pode ser removido unilateralmente.');
-            $recipient->accesses()->where('user_id', $user)->delete();
-
-            return response()->noContent();
-        });
-    }
 }

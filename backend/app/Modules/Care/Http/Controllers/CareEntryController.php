@@ -6,21 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\CareRecipient;
 use App\Modules\Care\Http\Requests\CareDecisionRequest;
 use App\Modules\Care\Http\Requests\CareEntryRequest;
-use App\Modules\Care\Services\AccessControl;
 use App\Modules\Care\Services\CareRecords;
-use App\Modules\Expenses\Services\ExpensePayments;
 use Illuminate\Http\Request;
 
 class CareEntryController extends Controller
 {
-    public function __construct(private AccessControl $access, private CareRecords $records, private ExpensePayments $payments) {}
-
-    public function index(Request $r, CareRecipient $recipient)
-    {
-        $this->access->authorize($r->user(), $recipient);
-
-        return $recipient->entries()->with('shares.user:id,name', 'author:id,name', 'proposals.decisions.user:id,name')->orderByDesc('created_at')->get()->filter(fn ($e) => $this->access->allowed($r->user(), $recipient, $this->access->area($e->kind)))->map(fn ($e) => $this->payments->decorate($r->user(), $recipient, $this->records->decorate($e)))->values();
-    }
+    public function __construct(private CareRecords $records) {}
 
     public function store(CareEntryRequest $r, CareRecipient $recipient)
     {

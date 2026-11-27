@@ -9,17 +9,12 @@ export const useCareStore = defineStore("care", () => {
     unavailabilityPage = ref(null),
     unavailabilityError = ref(""),
     entries = ref([]),
-    documents = ref([]),
-    accesses = ref([]),
-    accessesLoaded = ref(false),
-    today = ref(null),
     decisions = ref(null),
     decision = ref(null);
   const { error, pending, version, run, resetRequests } = createContextRequests();
   let unavailabilityRequest = 0;
   let unavailabilityRecipient = null;
   let decisionRequest = 0;
-  let todayRequest = 0;
   async function loadUnavailabilities(id, page = 1) {
     const g = version(),
       request = ++unavailabilityRequest;
@@ -78,25 +73,10 @@ export const useCareStore = defineStore("care", () => {
     const g = version();
     recipient.value = null;
     entries.value = [];
-    documents.value = [];
-    accesses.value = [];
-    accessesLoaded.value = false;
     const { data } = await run(() => careApi.recipient(id));
     if (g !== version()) return;
     recipient.value = data;
     await loadEntries(id);
-    if (g !== version()) return;
-    if (data.capabilities.documents.view) {
-      await loadDocuments(id);
-    }
-    if (g !== version()) return;
-    if (data.can_manage_access) {
-      const response = await run(() => careApi.accesses(id));
-      if (g === version()) {
-        accesses.value = response.data;
-        accessesLoaded.value = true;
-      }
-    }
   }
   async function loadEntries(id) {
     const g = version();
@@ -133,77 +113,6 @@ export const useCareStore = defineStore("care", () => {
     await run(() => careApi.removeEntry(id, entry));
     if (g !== version()) return;
     await loadEntries(id);
-  }
-  async function loadDocuments(id, filters) {
-    const g = version();
-    const response = await run(() => careApi.documents(id, filters));
-    if (g === version() && String(recipient.value?.id) === String(id))
-      documents.value = response.data;
-  }
-  async function saveDocument(id, doc, metadata, file) {
-    return run(() =>
-      doc
-        ? careApi.updateDocument(id, doc, metadata)
-        : careApi.upload(id, file, metadata),
-    );
-  }
-  async function download(id, doc) {
-    const g = version();
-    const { data } = await run(() => careApi.download(id, doc.id));
-    if (g !== version()) return;
-    const url = URL.createObjectURL(data);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = doc.filename;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-  async function removeDocument(id, doc) {
-    const g = version();
-    await run(() => careApi.removeDocument(id, doc));
-    if (g !== version()) return;
-    documents.value = documents.value.filter((d) => d.id !== doc);
-  }
-  async function grant(id, data) {
-    const g = version();
-    await run(() => careApi.grant(id, data));
-    if (g !== version()) return;
-    accessesLoaded.value = false;
-    const response = await run(() => careApi.accesses(id));
-    if (g === version()) {
-      accesses.value = response.data;
-      accessesLoaded.value = true;
-    }
-  }
-  async function revoke(id, user) {
-    const g = version();
-    await run(() => careApi.revoke(id, user));
-    if (g !== version()) return;
-    accesses.value = accesses.value.filter((a) => a.user_id !== user);
-  }
-  async function loadToday() {
-    const g = version();
-    const request = ++todayRequest;
-    const current = () => g === version() && request === todayRequest;
-    await run(async () => {
-      try {
-        const { data } = await careApi.today();
-        if (current()) today.value = data;
-      } catch (error) {
-        if (current()) today.value = null;
-        throw error;
-      }
-    }, current);
-  }
-  async function recordFact(id, data) {
-    const g = version();
-    await run(() => careApi.recordFact(id, data));
-    return g === version();
-  }
-  async function readHandover(id, version) {
-    const g = version();
-    await run(() => careApi.readHandover(id, version));
-    if (g === version()) await loadToday();
   }
   async function executeOccurrence(id, data, execution = null) {
     const g = version();
@@ -309,11 +218,6 @@ export const useCareStore = defineStore("care", () => {
     recipients.value = [];
     recipient.value = null;
     entries.value = [];
-    documents.value = [];
-    accesses.value = [];
-    accessesLoaded.value = false;
-    today.value = null;
-    todayRequest++;
   }
   return {
     unavailabilities,
@@ -332,13 +236,6 @@ export const useCareStore = defineStore("care", () => {
     recipients,
     recipient,
     entries,
-    documents,
-    accesses,
-    accessesLoaded,
-    today,
-    loadToday,
-    recordFact,
-    readHandover,
     executeOccurrence,
     cancelOccurrence,
     error,
@@ -354,12 +251,6 @@ export const useCareStore = defineStore("care", () => {
     withdraw,
     complete,
     removeEntry,
-    loadDocuments,
-    saveDocument,
-    download,
-    removeDocument,
-    grant,
-    revoke,
     clear,
   };
 });

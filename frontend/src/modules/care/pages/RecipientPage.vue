@@ -138,46 +138,19 @@
         <CareDocuments
           :recipient-id="id"
           :can-edit="store.recipient.capabilities.documents.edit"
-          @remove="removeDocument"
+          :entries="store.entries"
         />
       </div>
-      <template v-if="tab === 'access'"
-        ><AppCard title="Acesso por assistido"
-          ><p>
-            Responsáveis vinculados participam das decisões do assistido. Para
-            cuidadores e observadores, conceda somente as áreas necessárias.
-          </p>
-          <CareAccessForm
-            :current-user-id="auth.user?.id"
-            :recipient-id="id"
-            :members="members"
-            :accesses="store.accesses"
-            :ready="store.accessesLoaded"
-            :busy="!!store.pending"
-            @save="grant"
-          />
-          <div v-for="a in store.accesses" :key="a.id" class="care-list-row">
-            <div>
-              <strong>{{ a.user.name }}</strong>
-              <p>
-                {{ a.areas.map((k) => areas[k]).join(", ") }} ·
-                {{ a.can_edit ? "Edição" : "Leitura" }}
-              </p>
-              <p v-if="a.expires_at">Até {{ dateTime(a.expires_at) }}</p>
-            </div>
-            <AppButton
-              variant="action"
-              v-if="
-                !members.some(
-                  (m) => m.id === a.user_id && m.role === 'responsavel',
-                )
-              "
-              @click="store.revoke(id, a.user_id).catch(() => {})"
-              >Revogar</AppButton
-            >
-          </div></AppCard
-        ></template
-      >
+      <RecipientAccesses
+        v-if="
+          store.recipient.can_manage_access &&
+          String(store.recipient.id) === String(id)
+        "
+        v-show="tab === 'access'"
+        :recipient-id="id"
+        :current-user-id="auth.user?.id"
+        :members="members"
+      />
     </template>
     <CareEntryDialog
       :open="entryOpen"
@@ -206,9 +179,9 @@
 <script setup>
 import { ref, computed, watch } from "vue";
 import { useRoute } from "vue-router";
-import CareAccessForm from "../components/CareAccessForm.vue";
+import { RecipientAccesses } from "@/modules/permissions/ui.js";
 import CareDecisions from "../components/CareDecisions.vue";
-import CareDocuments from "../components/CareDocuments.vue";
+import { CareDocuments } from "@/modules/documents/ui.js";
 import CareShell from "../components/CareShell.vue";
 import CareEntryDialog from "../components/CareEntryDialog.vue";
 import CareExecutionDialog from "../components/CareExecutionDialog.vue";
@@ -280,12 +253,6 @@ function openEntry(entry = null) {
   selectedEntry.value = entry;
   entryOpen.value = true;
 }
-async function grant(data) {
-  if (!store.accessesLoaded || store.pending) return;
-  try {
-    await store.grant(id.value, data);
-  } catch {}
-}
 function recordExecution(entry) {
   store.error = "";
   executionEntry.value = entry;
@@ -296,25 +263,14 @@ function removeEntry(entry) {
     title: "Solicitar cancelamento",
     message:
       "O cancelamento depende do aceite dos participantes afetados. O histórico será preservado.",
-    kind: "entry",
     id: entry.id,
-  };
-}
-function removeDocument(doc) {
-  store.error = "";
-  confirmation.value = {
-    title: "Excluir documento",
-    message: "Excluir " + doc.filename + "?",
-    kind: "document",
-    id: doc.id,
   };
 }
 async function confirmAction() {
   if (store.pending || !confirmation.value) return;
   try {
     const action = confirmation.value;
-    if (action.kind === "entry") await store.removeEntry(id.value, action.id);
-    else await store.removeDocument(id.value, action.id);
+    await store.removeEntry(id.value, action.id);
     confirmation.value = null;
   } catch {
     /* Store exposes the error inside the dialog. */

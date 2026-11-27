@@ -1,10 +1,12 @@
 <?php
 
-namespace App\Modules\Care\Services;
+namespace App\Modules\Documents\Services;
 
 use App\Models\CareDocument;
 use App\Models\CareRecipient;
 use App\Models\User;
+use App\Modules\Care\Services\AccessControl;
+use App\Modules\Care\Services\ProposalGuard;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;

@@ -15,3 +15,9 @@ Implementada em 15/11/2026. O painel **Hoje** ocupa a rota existente `/dashboard
 - A migration de `care_facts` e `care_handover_reads` foi aplicada em `conviva_db`, preservando os dados existentes. Passaram dois testes de integração com 35 asserções usando rollback, 86 testes frontend e o build de produção. A verificação da E07 foi automatizada.
 
 A próxima etapa é **E08 — Despesas e documentos contextualizados**, com consulta por período, totais e comprovantes privados já disponíveis.
+
+## Modularização antes da E10
+
+Em 18/11/2026, o painel, o diálogo de registro rápido, a store Pinia e o cliente HTTP passaram para `frontend/src/modules/today`. O controller, a validação do fato e o serviço de passagem passaram para `backend/app/Modules/Today`. A rota `/dashboard` continua com a mesma navegação e os três endpoints acima mantêm seus contratos. O módulo reutiliza o diálogo de execução e os serviços de ocorrências, decisões e autorização de Care.
+
+Após confirmar a versão exibida, a store recarrega o painel e apresenta a ciência atualizada. A troca de grupo ou sessão limpa o painel e descarta respostas atrasadas. A extração dispensou migrations. [Validação da modularização](CRONOGRAMA.md#18112026--modularização-de-documentos-e-hoje-antes-da-e10)

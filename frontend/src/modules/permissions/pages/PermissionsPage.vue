@@ -37,7 +37,7 @@
   </CareShell>
 </template>
 <script setup>
-import CareShell from "../components/CareShell.vue";
+import { CareShell } from "@/modules/care/ui.js";
 import { AppCard } from "@/components/ui";
 const profiles = {
   Responsável:

@@ -46,6 +46,11 @@ Authentication lives in `frontend/src/modules/auth`. Its public entry point
 exports the Pinia store, route definitions and guard. Its HTTP requests and
 token storage live in the module.
 
+Permissions lives in `frontend/src/modules/permissions` and
+`backend/app/Modules/Permissions`. It owns listing, granting and revoking
+recipient access. Care embeds its UI on the recipient page and provides the
+shared access policy and transaction lock used by the module.
+
 Groups live in `frontend/src/modules/groups` and `backend/app/Modules/Groups`.
 The module owns group selection and context, members, roles and invitations.
 The Auth store exposes the existing group context interface to callers.
@@ -56,7 +61,7 @@ reminder preferences and reminder delivery.
 
 Care lives in `frontend/src/modules/care` and `backend/app/Modules/Care`.
 It owns recipients, care records, their authorization, decisions, occurrence
-generation and execution, availability, handover and documents. Import Care's
+generation and execution, and availability. Import Care's
 routes, stores and shared data through its frontend entry point and shared
 components through `ui.js`. API routes are composed in
 `backend/routes/api.php`. Eloquent models and the queued occurrence job keep
@@ -67,6 +72,13 @@ and its query state. Care provides the occurrence engine and writes.
 Expenses lives in `frontend/src/modules/expenses` and
 `backend/app/Modules/Expenses`. It owns the financial query, payments and
 receipts. Expense proposals and approvals use Care's record workflow.
+
+Documents lives in `frontend/src/modules/documents` and
+`backend/app/Modules/Documents`. It owns the documents tab, private files,
+and metadata. It uses Care for recipient access and linked care records.
+Today lives in `frontend/src/modules/today` and `backend/app/Modules/Today`.
+It owns the dashboard, quick facts, and handover acknowledgements. Care
+provides occurrence and execution workflows and decision queries.
 
 Use `frontend/src/modules/http` for Axios clients. Import the authenticated or
 public client from its public entry point. Keep endpoint definitions in the

@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Modules\Care\Http\Controllers;
+namespace App\Modules\Today\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\CareRecipient;
-use App\Modules\Care\Http\Requests\CareFactRequest;
-use App\Modules\Care\Services\CareToday;
+use App\Modules\Today\Http\Requests\CareFactRequest;
+use App\Modules\Today\Services\CareToday;
 use Illuminate\Http\Request;
 
 class CareTodayController extends Controller

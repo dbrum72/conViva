@@ -526,3 +526,15 @@ Usar as caixas de seleção de cada etapa como tarefas. Para concluir uma etapa,
 - Histórico paginado com filtro de área e período. CSV e HTML para impressão usam dados autorizados, revalidação de acesso, auditoria e arquivos privados com expiração.
 - Migration aplicada isoladamente em `conviva_db`. Passaram 12 testes PHP com 105 asserções e 100% das linhas e métodos do módulo. Passaram 92 testes do frontend e o build, com 100% de instruções, linhas, funções e ramificações do módulo Vue.
 - As políticas de privacidade e encerramento estão documentadas para revisão especializada. [Entrega E09](ENTREGA-E09.md)
+
+### 18/11/2026 — Modularização de Documentos e Hoje antes da E10
+
+- Documentos assumiu a aba de Cuidados, o estado da listagem, os filtros, os metadados e as operações com arquivos privados. A autorização de documentos vinculados usa as permissões de Care para o assistido e para a área do registro. [Entrega E08](ENTREGA-E08.md#modularização-antes-da-e10)
+- Hoje assumiu a rota `/dashboard`, a consulta do painel, os registros rápidos e a ciência da passagem. Ocorrências, execução e consultas de decisões continuam em Care. A confirmação de leitura recarrega o painel com o resumo atualizado. [Entrega E07](ENTREGA-E07.md#modularização-antes-da-e10)
+- A troca de grupo ou sessão limpa as duas stores e invalida respostas pendentes. Os contratos HTTP e o esquema do banco foram preservados.
+- Passaram 94 testes Vue em 18 arquivos e 11 testes de integração MySQL com 125 asserções e rollback. O build e o Pint passaram. A E10 permanece como próxima etapa.
+
+Comandos de validação, a partir dos diretórios indicados:
+
+- Em `frontend`, `npm test -- --maxWorkers=2` e `npm run build`. O limite de workers foi usado após falhas de inicialização de processos na primeira execução.
+- Em `backend`, `php vendor/phpunit/phpunit/phpunit --filter 'CareTodayTest|CareDocumentsTest|ExpensePaymentReceiptTest'` e `php vendor/bin/pint --test app/Modules/Documents app/Modules/Today routes/api.php`.

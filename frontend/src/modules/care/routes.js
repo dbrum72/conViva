@@ -12,12 +12,6 @@ export const careRoutes = [
     meta: { breadcrumb: "Proposta" },
   },
   {
-    path: "dashboard",
-    name: "dashboard",
-    component: () => import("./pages/DashboardPage.vue"),
-    meta: { breadcrumb: "Hoje" },
-  },
-  {
     path: "recipients",
     name: "recipients",
     component: () => import("./pages/RecipientListPage.vue"),
@@ -28,11 +22,5 @@ export const careRoutes = [
     name: "recipient",
     component: () => import("./pages/RecipientPage.vue"),
     meta: { breadcrumb: "Cuidados" },
-  },
-  {
-    path: "settings",
-    name: "settings",
-    component: () => import("./pages/PermissionsPage.vue"),
-    meta: { permission: "roles.view", breadcrumb: "Permissões" },
   },
 ];

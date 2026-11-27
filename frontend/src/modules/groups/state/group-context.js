@@ -2,6 +2,9 @@ import { computed, ref } from "vue";
 import { listCareGroups, context as contextRequest, createGroup as createGroupRequest } from "../api/groups.js";
 import { getCurrentTenant, removeCurrentTenant, setCurrentTenant } from "../context/tenant.js";
 import { useNotificationsStore } from "@/modules/notifications";
+import { useDocumentsStore } from "@/modules/documents";
+import { useTodayStore } from "@/modules/today";
+import { usePermissionsStore } from "@/modules/permissions";
 import { useCareStore, useRecipientAvatarStore } from "@/modules/care";
 import { useAgendaStore } from "@/modules/agenda";
 import { useExpensesStore } from "@/modules/expenses";
@@ -70,6 +73,9 @@ export function useGroupContext({ isAuthenticated, identityVersion, fetchMe }) {
   function clearTenantStores() {
     useRecipientAvatarStore().clear();
     useCareStore().clear();
+    usePermissionsStore().clear();
+    useDocumentsStore().clear();
+    useTodayStore().clear();
     useAgendaStore().clear();
     useExpensesStore().clear();
     useHistoryStore().clear();

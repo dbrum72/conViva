@@ -1,12 +1,18 @@
 <?php
 
-namespace App\Modules\Care\Services;
+namespace App\Modules\Today\Services;
 
 use App\Models\CareEntry;
 use App\Models\CareFact;
 use App\Models\CareRecipient;
 use App\Models\CareSchedule;
 use App\Models\User;
+use App\Modules\Care\Services\AccessControl;
+use App\Modules\Care\Services\CareAgenda;
+use App\Modules\Care\Services\CareAvailability;
+use App\Modules\Care\Services\CareRecords;
+use App\Modules\Care\Services\DecisionCenter;
+use App\Modules\Care\Services\ProposalGuard;
 use App\Support\Tenancy\CurrentOrganization;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
